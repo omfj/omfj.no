@@ -1,9 +1,10 @@
+use axum::extract::Path;
 use maud::{Markup, html};
 
-use crate::apps::wishlist::domain::Wish;
+use crate::apps::wishlist::domain::{Wish, WishId};
 use crate::http::Layout;
 use crate::http::error::AppError;
-use crate::http::session::Session;
+use crate::http::session::{RequireAuth, Session};
 use crate::http::state::SharedState;
 
 /// Loads and renders the wishlist.
@@ -57,6 +58,38 @@ pub(crate) async fn wishlist(
 
 const INPUT_CLASS: &str = "border-divide-soft w-full border-b bg-transparent outline-none";
 
+pub(crate) async fn edit_wish(
+    state: SharedState,
+    _auth: RequireAuth,
+    Path(id): Path<WishId>,
+    layout: Layout<'_>,
+) -> Result<Markup, AppError> {
+    let wish = state.wishes.get(id).await?.ok_or(AppError::NotFound)?;
+    Ok(layout.title("Rediger ønske").render(html! {
+        main {
+            h1 class="heading-1" { "Rediger ønske" }
+            form class="mt-4 flex max-w-md flex-col gap-2" method="post" action={ "/onskeliste/" (wish.id) "/edit" } {
+                label class="flex items-baseline gap-2" {
+                    span class="w-24 shrink-0" { "Tittel:" }
+                    input class=(INPUT_CLASS) name="title" value=(wish.title) required;
+                }
+                label class="flex items-baseline gap-2" {
+                    span class="w-24 shrink-0" { "URL:" }
+                    input class=(INPUT_CLASS) name="url" type="url" value=(wish.url.as_deref().unwrap_or(""));
+                }
+                label class="flex items-baseline gap-2" {
+                    span class="w-24 shrink-0" { "Notat:" }
+                    input class=(INPUT_CLASS) name="notes" value=(wish.notes.as_deref().unwrap_or(""));
+                }
+                div class="flex gap-4" {
+                    button class="text-foreground-muted hover:underline" type="submit" { "Lagre" }
+                    a class="text-foreground-muted hover:underline" href="/onskeliste" { "Avbryt" }
+                }
+            }
+        }
+    }))
+}
+
 /// Renders one wish, shared by the page and the HTMX create response.
 pub(crate) fn wish_item(wish: &Wish, signed_in: bool) -> Markup {
     html! {
@@ -81,12 +114,16 @@ pub(crate) fn wish_item(wish: &Wish, signed_in: bool) -> Markup {
                 }
             }
             @if signed_in {
+                a class="shrink-0 text-foreground-muted hover:underline"
+                    aria-label={ "Rediger " (wish.title) }
+                    href={ "/onskeliste/" (wish.id) "/edit" }
+                { "[r]" }
                 button class="shrink-0 text-foreground-muted hover:text-red-400"
                     aria-label={ "Slett " (wish.title) }
                     hx-delete={ "/onskeliste/" (wish.id) }
                     hx-target="closest li"
                     hx-swap="outerHTML"
-                { "[x]" }
+                { "[s]" }
             }
         }
     }

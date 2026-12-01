@@ -26,6 +26,37 @@ impl WishRepository {
         .map_err(Into::into)
     }
 
+    pub async fn get(&self, id: WishId) -> Result<Option<Wish>, StorageError> {
+        sqlx::query_as!(
+            Wish,
+            "SELECT id AS `id: WishId`, title, url, notes FROM wishes WHERE id = ?",
+            id.0,
+        )
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(Into::into)
+    }
+
+    pub async fn update(
+        &self,
+        id: WishId,
+        title: &str,
+        url: Option<&WebUrl>,
+        notes: Option<&str>,
+    ) -> Result<bool, StorageError> {
+        let url = url.map(WebUrl::as_str);
+        let result = sqlx::query!(
+            "UPDATE wishes SET title = ?, url = ?, notes = ? WHERE id = ?",
+            title,
+            url,
+            notes,
+            id.0,
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(result.rows_affected() > 0)
+    }
+
     pub async fn create(
         &self,
         title: &str,

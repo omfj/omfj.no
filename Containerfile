@@ -29,8 +29,8 @@ ENV SQLX_OFFLINE=true
 
 ARG DATABASE_URL
 
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/build/target \
+RUN --mount=type=cache,id=omfj-cargo-registry,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=omfj-cargo-target-${TARGETARCH},target=/build/target \
     touch build.rs && \
     DATABASE_URL="$DATABASE_URL" \
     cargo build --release --locked && \

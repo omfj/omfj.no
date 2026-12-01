@@ -19,7 +19,7 @@ impl WishRepository {
     pub async fn list(&self) -> Result<Vec<Wish>, StorageError> {
         sqlx::query_as!(
             Wish,
-            "SELECT id AS `id: WishId`, title, url, notes FROM wishes ORDER BY id DESC",
+            "SELECT id AS `id: WishId`, title, url, notes FROM wishes WHERE deleted_at IS NULL ORDER BY id DESC",
         )
         .fetch_all(&self.pool)
         .await
@@ -29,7 +29,7 @@ impl WishRepository {
     pub async fn get(&self, id: WishId) -> Result<Option<Wish>, StorageError> {
         sqlx::query_as!(
             Wish,
-            "SELECT id AS `id: WishId`, title, url, notes FROM wishes WHERE id = ?",
+            "SELECT id AS `id: WishId`, title, url, notes FROM wishes WHERE id = ? AND deleted_at IS NULL",
             id.0,
         )
         .fetch_optional(&self.pool)
@@ -46,7 +46,7 @@ impl WishRepository {
     ) -> Result<bool, StorageError> {
         let url = url.map(WebUrl::as_str);
         let result = sqlx::query!(
-            "UPDATE wishes SET title = ?, url = ?, notes = ? WHERE id = ?",
+            "UPDATE wishes SET title = ?, url = ?, notes = ? WHERE id = ? AND deleted_at IS NULL",
             title,
             url,
             notes,
@@ -81,9 +81,13 @@ impl WishRepository {
     }
 
     pub async fn delete(&self, id: WishId) -> Result<(), StorageError> {
-        sqlx::query!("DELETE FROM wishes WHERE id = ?", id.0)
-            .execute(&self.pool)
-            .await?;
+        sqlx::query!(
+            "UPDATE wishes SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL",
+            id.0
+        )
+        .execute(&self.pool)
+        .await?;
         Ok(())
     }
 }
+

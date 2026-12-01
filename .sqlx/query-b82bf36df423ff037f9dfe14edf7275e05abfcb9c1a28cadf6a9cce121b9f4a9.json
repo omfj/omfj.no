@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE wishes SET title = ?, url = ?, notes = ? WHERE id = ? AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "b82bf36df423ff037f9dfe14edf7275e05abfcb9c1a28cadf6a9cce121b9f4a9"
+}

@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT id AS `id: WishId`, title, url, notes FROM wishes ORDER BY id DESC",
+  "query": "SELECT id AS `id: WishId`, title, url, notes FROM wishes WHERE deleted_at IS NULL ORDER BY id DESC",
   "describe": {
     "columns": [
       {
@@ -58,5 +58,5 @@
       true
     ]
   },
-  "hash": "fdb72c83922381e31543be90c4bb155cdc44cc1ee6c612b2d29fc108613a1b05"
+  "hash": "d0565f119f1400d4e8e15f423039fc790a65dd8bccf5e34a352498eeec4aa600"
 }

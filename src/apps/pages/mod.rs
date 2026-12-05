@@ -1,6 +1,5 @@
 //! Standalone pages that are only views, with no domain or storage behind them.
 
-mod habits;
 mod home;
 
 use axum::response::IntoResponse;
@@ -13,7 +12,6 @@ use crate::http::AppRouter;
 pub(crate) fn router() -> AppRouter {
     AppRouter::new()
         .route("/", get(home::home))
-        .route("/habits", get(habits::habits))
         .route_service("/dog.png", ServeFile::new("static/dog.png"))
         .route("/static/omfj.asc", get(gpg_key))
 }

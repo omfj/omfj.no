@@ -141,7 +141,7 @@ pub(crate) fn item_row(item: &ReadingItem) -> Markup {
                 hx-confirm="Delete this item?"
                 hx-target="closest li"
                 hx-swap="outerHTML"
-            { "del" }
+            { "[s]" }
         }
     }
 }

@@ -97,7 +97,7 @@ pub(crate) fn film_row(film: &Film, signed_in: bool) -> Markup {
                         hx-delete={ "/omdb/" (film.id) }
                         hx-target="closest tr"
                         hx-swap="outerHTML"
-                    { "[x]" }
+                    { "[s]" }
                 }
             }
         }

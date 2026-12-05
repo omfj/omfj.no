@@ -89,7 +89,7 @@ pub(crate) fn link_item(link: &RecommendedLink, signed_in: bool) -> Markup {
                     hx-delete={ "/links/" (link.id) }
                     hx-target="closest li"
                     hx-swap="outerHTML"
-                { "[x]" }
+                { "[s]" }
             }
         }
     }
